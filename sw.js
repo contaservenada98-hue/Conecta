@@ -1,6 +1,6 @@
 // Service worker do Conecta — deixa o app abrir offline.
 // Ao publicar uma versão nova do app, troque o número em CACHE (ex.: v2).
-const CACHE = 'conecta-v2';
+const CACHE = 'conecta-v3';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './maskable-512.png',
@@ -21,7 +21,16 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  // Biblioteca do Firebase: guarda no cache para o app abrir offline.
+  if (req.method === 'GET' && url.host === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    })));
+    return;
+  }
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
 
   // Páginas: tenta a rede (pega versão nova) e cai pro cache se estiver offline.
   if (req.mode === 'navigate') {

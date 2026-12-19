@@ -51,6 +51,7 @@ button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
 .my-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.thumb{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);cursor:pointer}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}.thumb .t{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;font-weight:700;font-size:13px;overflow:hidden}.thumb small{position:absolute;left:8px;bottom:6px;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px;font-size:11px}
 .field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:#fff;margin:6px 0 14px;outline:none}label.l{font-size:13px;color:var(--muted)}.pedit{display:flex;align-items:center;gap:16px;margin:14px 0 18px}.pedit .avatar{width:78px;height:78px;font-size:26px;cursor:pointer}.pedit .btns{display:grid;gap:8px}
 .auth{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px}.auth .box{width:100%;max-width:400px;padding:8px 0 calc(24px + env(safe-area-inset-bottom))}.auth img{width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 12px}.auth h1{text-align:center;margin:0 0 4px;font-size:26px;letter-spacing:-.7px}.auth .asub{text-align:center;margin:0 0 22px;color:var(--muted)}.auth .link{background:none;color:#c5a8ff;padding:12px;width:100%;text-decoration:underline}.pw{position:relative}.pw .eye{position:absolute;right:6px;top:12px;background:none;font-size:18px;padding:4px 9px}
+.chat-window{max-height:55vh;overflow-y:auto}.found{display:flex;align-items:center;gap:12px;margin-top:14px;padding:13px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}.found .d{flex:1;min-width:0}.found .d p{margin:2px 0 0}
 </style>
 </head>
 <body>
@@ -66,7 +67,7 @@ button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
     <button data-page="perfil"><span class="ico">◎</span> Perfil</button>
     <button data-page="config"><span class="ico">⚙</span> Configurações</button>
   </nav>
-  <div class="side-bottom"><div class="notice">● Protótipo demonstrativo<br><span class="muted">As conversas não são enviadas pela internet.</span></div></div>
+  <div class="side-bottom"><div class="notice">● Conecta · versão de teste<br><span class="muted">Contas e mensagens passam pelo servidor.</span></div></div>
 </aside>
 <main class="main">
   <header class="top"><div><h1 id="pageTitle">Início</h1><div class="sub" id="pageSub">Tudo conectado, do seu jeito.</div></div><span class="pill">● Protótipo 0.1</span></header>
@@ -78,7 +79,7 @@ button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
     <div class="section-title">Status recentes</div>
     <div class="statuses" id="homeStatuses"></div>
     <div class="section-title">Conversas recentes</div>
-    <div class="chat-list"><div class="notice" style="text-align:center;padding:22px">Nenhuma conversa ainda.<br><span class="muted">Encontre pessoas pelo ID em Explorar para começar.</span></div>
+    <div class="chat-list" id="homeChats"><div class="notice" style="text-align:center;padding:22px">Nenhuma conversa ainda.<br><span class="muted">Encontre pessoas pelo ID em Explorar para começar.</span></div>
     </div>
   </section>
   <section id="page-conversas" class="hidden">
@@ -111,8 +112,7 @@ button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
     </div>
     <div class="card"><h3>Conta</h3>
       <div class="setting"><div><strong>E-mail</strong><p id="accEmail"></p></div></div>
-      <div class="setting"><div><strong>Backup da conta</strong><p>Guarde o arquivo. Ele permite entrar de novo se você desinstalar o app.</p></div><button class="action secondary" onclick="downloadBackup()">Salvar</button></div>
-      <div class="setting"><div><strong>Sair da conta</strong><p>Para voltar, será preciso digitar a senha.</p></div><button class="action ghost" onclick="logout()">Sair</button></div>
+            <div class="setting"><div><strong>Sair da conta</strong><p>Para voltar, entre de novo com e-mail e senha. Funciona em qualquer aparelho.</p></div><button class="action ghost" onclick="logout()">Sair</button></div>
     </div>
     <div class="card"><h3>Segurança e privacidade</h3><p>Escolha um perfil inicial ou ajuste cada proteção individualmente.</p>
       <div class="levels">
@@ -138,21 +138,23 @@ button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
 </nav>
 <div class="auth" id="auth"><div class="box">
   <img src="icon-192.png" alt="">
-  <h1>Conecta</h1><p class="asub" id="authSub"></p>
-  <div id="signupFields">
-    <label class="l" for="suName">Nome de exibição</label><input class="field" id="suName" maxlength="40" autocomplete="name">
-    <label class="l" for="suUser">Nome de usuário</label><input class="field" id="suUser" maxlength="21" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: pyetro_01">
-    <label class="l" for="suEmail">E-mail</label><input class="field" id="suEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">
-    <label class="l" for="suPass">Senha (mínimo 6 caracteres)</label><div class="pw"><input class="field" id="suPass" type="password" autocomplete="new-password"><button class="eye" type="button" onclick="togglePw('suPass')" aria-label="Mostrar senha">👁</button></div>
+  <h1>Conecta</h1><p class="asub" id="authSub">Conectando ao servidor...</p>
+  <div id="authLoading" class="notice" style="text-align:center">Carregando...</div>
+  <div id="authForms" class="hidden">
+    <div id="signupFields">
+      <label class="l" for="suName">Nome de exibição</label><input class="field" id="suName" maxlength="40" autocomplete="name">
+      <label class="l" for="suUser">Nome de usuário</label><input class="field" id="suUser" maxlength="21" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: pyetro_01">
+      <label class="l" for="suEmail">E-mail</label><input class="field" id="suEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">
+      <label class="l" for="suPass">Senha (mínimo 6 caracteres)</label><div class="pw"><input class="field" id="suPass" type="password" autocomplete="new-password"><button class="eye" type="button" onclick="togglePw('suPass')" aria-label="Mostrar senha">👁</button></div>
+    </div>
+    <div id="loginFields" class="hidden">
+      <label class="l" for="lgEmail">E-mail</label><input class="field" id="lgEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">
+      <label class="l" for="lgPass">Senha</label><div class="pw"><input class="field" id="lgPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authSubmit()"><button class="eye" type="button" onclick="togglePw('lgPass')" aria-label="Mostrar senha">👁</button></div>
+    </div>
+    <p id="authMsg" style="color:#ff9bb0;font-size:13px;min-height:20px;margin:0 0 8px"></p>
+    <button class="action" id="authBtn" style="width:100%;padding:13px" onclick="authSubmit()"></button>
+    <button class="link" id="authSwitch" onclick="authSwitch()"></button>
   </div>
-  <div id="loginFields" class="hidden">
-    <label class="l" for="lgId">E-mail ou nome de usuário</label><input class="field" id="lgId" autocomplete="username" autocapitalize="none" spellcheck="false">
-    <label class="l" for="lgPass">Senha</label><div class="pw"><input class="field" id="lgPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authSubmit()"><button class="eye" type="button" onclick="togglePw('lgPass')" aria-label="Mostrar senha">👁</button></div>
-  </div>
-  <p id="authMsg" style="color:#ff9bb0;font-size:13px;min-height:20px;margin:0 0 8px"></p>
-  <button class="action" id="authBtn" style="width:100%;padding:13px" onclick="authSubmit()"></button>
-  <button class="link" onclick="document.getElementById('restoreInput').click()">Já tenho conta · restaurar backup</button>
-  <input type="file" id="restoreInput" accept=".json,application/json" hidden>
 </div></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 <input type="file" id="mediaInput" accept="image/*,video/*" hidden>
@@ -172,15 +174,9 @@ const titles={inicio:['Início','Tudo conectado, do seu jeito.'],conversas:['Con
 function showPage(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById('page-'+page).classList.remove('hidden');document.getElementById('pageTitle').textContent=titles[page][0];document.getElementById('pageSub').textContent=titles[page][1];document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 function toggleOffline(){offline=!offline;document.getElementById('offlineToggle').classList.toggle('on',offline);document.getElementById('offlineText').textContent=offline?'Ativado · mensagens novas ficarão pendentes.':'Desativado · conecte-se quando quiser.'}
-function openChat(name){currentChat=name;document.getElementById('chatName').textContent=name;document.getElementById('chatPanel').classList.remove('hidden');document.getElementById('sendState').textContent='';}
-function closeChat(){document.getElementById('chatPanel').classList.add('hidden')}
-function sendMessage(){let input=document.getElementById('messageInput'),v=input.value.trim();if(!v)return;let b=document.createElement('div');b.className='bubble mine';b.textContent=v;document.getElementById('chatMessages').appendChild(b);input.value='';document.getElementById('sendState').textContent=offline?'Mensagem salva no aparelho. Será enviada quando a conexão voltar.':'Mensagem adicionada apenas a esta demonstração.'}
-function filterChats(q){document.querySelectorAll('#allChats .chat').forEach(c=>c.style.display=c.dataset.name.toLowerCase().includes(q.toLowerCase())?'flex':'none')}
 function setLevel(level){document.querySelectorAll('.level').forEach(b=>b.classList.toggle('selected',b.dataset.level===level));const descriptions={basica:'Configurações mais abertas. Você ainda pode personalizar cada controle.',equilibrada:'Equilíbrio entre privacidade e facilidade de uso.',maxima:'Configurações mais restritivas para limitar quem encontra e contata você.'};document.getElementById('levelDescription').textContent=descriptions[level];const states={basica:{'2fa':false,online:true,messages:true,friends:true,read:true},equilibrada:{'2fa':true,online:true,messages:false,friends:true,read:true},maxima:{'2fa':true,online:false,messages:false,friends:false,read:false}};document.querySelectorAll('[data-setting]').forEach(b=>b.classList.toggle('on',states[level][b.dataset.setting]));}
 function toggleSetting(btn){btn.classList.toggle('on');document.querySelectorAll('.level').forEach(b=>b.classList.remove('selected'));document.getElementById('levelDescription').textContent='Configuração personalizada. Você ajustou pelo menos uma opção individualmente.'}
-function findPerson(){let id=document.getElementById('findId').value.trim();document.getElementById('findResult').textContent=id?'Demonstração: nenhum usuário real foi consultado. A busca real exigirá conexão com o servidor.':'Digite um ID para buscar.'}
 function proximity(){document.getElementById('nearbyResult').textContent='Busca demonstrativa. A conexão real por Bluetooth/Wi-Fi Direct ainda precisa ser desenvolvida e autorizada pelos usuários.'}
-function copyId(){const t=account?fmtId(account.id):'';if(!t)return;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('ID copiado!')).catch(()=>alert('Seu ID: '+t));else alert('Seu ID: '+t)}
 
 /* ===== util ===== */
 const $=id=>document.getElementById(id);
@@ -204,18 +200,11 @@ function applyProfile(){
   });
 }
 function fillProfileForm(){$('inName').value=profile.name;$('inUser').value=profile.username}
-function saveProfile(){
-  const name=$('inName').value.trim(),user=$('inUser').value.trim().replace(/^@+/,'').toLowerCase(),msg=$('profileMsg');
-  if(!name){msg.textContent='Digite um nome de exibição.';return}
-  if(!/^[a-z0-9_.]{3,20}$/.test(user)){msg.textContent='Nome de usuário: de 3 a 20 caracteres, só letras, números, _ e .';return}
-  profile.name=name;profile.username=user;saveProf();applyProfile();fillProfileForm();
-  msg.textContent='';toast('Perfil atualizado');
-}
 $('photoInput').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
-    const i=await loadImg(f),side=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=320;
-    c.getContext('2d').drawImage(i,(i.width-side)/2,(i.height-side)/2,side,side,0,0,320,320);
+    const i=await loadImg(f),side=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=160;
+    c.getContext('2d').drawImage(i,(i.width-side)/2,(i.height-side)/2,side,side,0,0,160,160);
     profile.photo=c.toDataURL('image/jpeg',.85);
     if(!saveProf())toast('Foto aplicada, mas não deu para salvar neste aparelho.');else toast('Foto atualizada');
     applyProfile();
@@ -347,47 +336,47 @@ dbAll().then(a=>{statuses=a;renderStatuses()});
 setInterval(renderStatuses,60000);
 
 
-/* ===== conta (cadastro/login guardados no aparelho) ===== */
-let account=lsGet('conecta.account'),pendingAccount=null,authMode='signup';
-function saveProf(){const ok=lsSet('conecta.profile',profile);if(account){account.name=profile.name;account.username=profile.username;account.photo=profile.photo||'';lsSet('conecta.account',account)}return ok}
+/* ===== conta e conversas (Firebase) ===== */
+window.fbReady=new Promise(r=>{window.__fbResolve=r});
+let fb=null,account=null,authMode='signup',signingUp=false,unsubChats=null,unsubMsgs=null,chats=[],curChat=null,people={};
+const FBERR={'auth/email-already-in-use':'Esse e-mail já tem uma conta. Toque em "Já tenho conta".','auth/invalid-email':'E-mail inválido.','auth/weak-password':'Senha muito fraca. Use pelo menos 6 caracteres.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/network-request-failed':'Sem conexão com a internet.','auth/operation-not-allowed':'O login por e-mail/senha ainda não foi ativado no Firebase (Authentication).','permission-denied':'Sem permissão no servidor. Confira as regras do Firestore.','unavailable':'Sem conexão com o servidor.','app/username-taken':'Esse nome de usuário já está em uso.','app/id':'Não consegui gerar seu ID. Tente de novo.'};
+function fbErr(e){const c=(e&&e.code)||'';return FBERR[c]||('Erro: '+(c||(e&&e.message)||'tente de novo'))}
 function fmtId(id){return String(id).replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}
 function newId(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000000+a[0]%900000000)}
-function b64(u8){let t='';u8.forEach(b=>t+=String.fromCharCode(b));return btoa(t)}
-function unb64(t){return Uint8Array.from(atob(t),c=>c.charCodeAt(0))}
-async function hashPw(pw,salt){
-  if(!(window.crypto&&crypto.subtle))throw new Error('nocrypto');
-  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
-  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:150000,hash:'SHA-256'},k,256);
-  return b64(new Uint8Array(bits));
-}
 function togglePw(id){const i=$(id);i.type=i.type==='password'?'text':'password'}
 function authMsg(t){$('authMsg').textContent=t||''}
 function showAuth(mode){
-  authMode=mode;authMsg('');
-  $('signupFields').classList.toggle('hidden',mode!=='signup');
-  $('loginFields').classList.toggle('hidden',mode!=='login');
-  const t=pendingAccount||account;
-  if(mode==='signup'){$('authSub').textContent='Crie sua conta. Ela fica salva só neste aparelho.';$('authBtn').textContent='Criar conta'}
-  else{
-    $('authSub').textContent=pendingAccount?'Backup de @'+pendingAccount.username+' carregado. Digite sua senha para entrar.':'Entre na sua conta.';
-    $('authBtn').textContent='Entrar';
-    $('lgId').value=t?t.username:'';$('lgPass').value='';
-  }
+  authMode=mode;
+  $('authLoading').classList.add('hidden');$('authForms').classList.remove('hidden');
+  $('signupFields').classList.toggle('hidden',mode!=='signup');$('loginFields').classList.toggle('hidden',mode!=='login');
+  $('authSub').textContent=mode==='signup'?'Crie sua conta para começar.':'Entre na sua conta.';
+  $('authBtn').textContent=mode==='signup'?'Criar conta':'Entrar';
+  $('authSwitch').textContent=mode==='signup'?'Já tenho conta · entrar':'Não tenho conta · criar agora';
   $('auth').classList.remove('hidden');
 }
+function authSwitch(){authMsg('');showAuth(authMode==='signup'?'login':'signup')}
 function applyAccount(){
-  document.querySelectorAll('.js-id').forEach(e=>e.textContent=account?fmtId(account.id):'');
+  document.querySelectorAll('.js-id').forEach(e=>e.textContent=account?fmtId(account.numId):'');
   $('accEmail').textContent=account?account.email:'';
 }
 function enterApp(){
-  profile={name:account.name,username:account.username,photo:account.photo||''};
-  lsSet('conecta.profile',profile);lsSet('conecta.session',1);
+  profile={name:account.name,username:account.username,photo:account.photo||''};lsSet('conecta.profile',profile);
   applyProfile();fillProfileForm();applyAccount();renderStatuses();
-  ['suName','suUser','suEmail','suPass','lgPass'].forEach(i=>$(i).value='');
-  $('auth').classList.add('hidden');showPage('inicio');
+  ['suName','suUser','suEmail','suPass','lgEmail','lgPass'].forEach(i=>$(i).value='');
+  $('auth').classList.add('hidden');startChats();showPage('inicio');
+}
+function stopListeners(){if(unsubChats){unsubChats();unsubChats=null}if(unsubMsgs){unsubMsgs();unsubMsgs=null}chats=[];curChat=null;$('chatPanel').classList.add('hidden')}
+async function onAuth(user){
+  if(signingUp)return;
+  if(!user){account=null;stopListeners();showAuth(authMode);return}
+  try{
+    const snap=await fb.F.getDoc(fb.F.doc(fb.db,'users',user.uid));
+    if(!snap.exists()){await fb.Au.signOut(fb.auth);showAuth('signup');authMsg('Essa conta não terminou o cadastro. Crie de novo com outro e-mail.');return}
+    account=Object.assign({uid:user.uid,email:user.email},snap.data());enterApp();
+  }catch(e){showAuth('login');authMsg(fbErr(e))}
 }
 async function authSubmit(){
-  authMsg('');const btn=$('authBtn');btn.disabled=true;
+  if(!fb)return;authMsg('');const btn=$('authBtn');btn.disabled=true;const {Au,F,auth,db}=fb;let cred=null;
   try{
     if(authMode==='signup'){
       const name=$('suName').value.trim(),user=$('suUser').value.trim().replace(/^@+/,'').toLowerCase(),email=$('suEmail').value.trim().toLowerCase(),pass=$('suPass').value;
@@ -395,44 +384,169 @@ async function authSubmit(){
       if(!/^[a-z0-9_.]{3,20}$/.test(user))return authMsg('Nome de usuário: de 3 a 20 caracteres, só letras, números, _ e .');
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return authMsg('Digite um e-mail válido.');
       if(pass.length<6)return authMsg('A senha precisa ter pelo menos 6 caracteres.');
-      const salt=b64(crypto.getRandomValues(new Uint8Array(16))),hash=await hashPw(pass,salt);
-      const acc={v:1,id:newId(),email,username:user,name,photo:'',salt,hash,created:Date.now()};
-      if(!lsSet('conecta.account',acc))return authMsg('Não consegui salvar a conta neste aparelho.');
-      account=acc;enterApp();toast('Conta criada! Bem-vindo(a), '+name+'.');
+      signingUp=true;
+      cred=await Au.createUserWithEmailAndPassword(auth,email,pass);const uid=cred.user.uid;
+      let numId='',ok=false;
+      for(let t=0;t<5&&!ok;t++){
+        numId=newId();
+        try{
+          await F.runTransaction(db,async tx=>{
+            const uR=F.doc(db,'usernames',user),iR=F.doc(db,'ids',numId);
+            const [u,i]=await Promise.all([tx.get(uR),tx.get(iR)]);
+            if(u.exists())throw {code:'app/username-taken'};
+            if(i.exists())throw {code:'app/id-taken'};
+            tx.set(uR,{uid});tx.set(iR,{uid});tx.set(F.doc(db,'users',uid),{name,username:user,photo:'',numId,created:Date.now()});
+          });ok=true;
+        }catch(e){if(e.code!=='app/id-taken')throw e}
+      }
+      if(!ok)throw {code:'app/id'};
+      account={uid,email,name,username:user,photo:'',numId};cred=null;signingUp=false;enterApp();toast('Conta criada! Bem-vindo(a), '+name+'.');
     }else{
-      const t=pendingAccount||account,idv=$('lgId').value.trim().replace(/^@+/,'').toLowerCase(),pass=$('lgPass').value;
-      if(!idv||!pass)return authMsg('Preencha o e-mail ou usuário e a senha.');
-      const ok=(idv===t.email||idv===t.username)&&(await hashPw(pass,t.salt))===t.hash;
-      if(!ok)return authMsg('E-mail/usuário ou senha incorretos.');
-      if(pendingAccount){account=pendingAccount;pendingAccount=null;lsSet('conecta.account',account)}
-      enterApp();toast('Bem-vindo(a) de volta!');
+      const email=$('lgEmail').value.trim().toLowerCase(),pass=$('lgPass').value;
+      if(!email||!pass)return authMsg('Preencha o e-mail e a senha.');
+      await Au.signInWithEmailAndPassword(auth,email,pass);
     }
-  }catch(e){authMsg(e&&e.message==='nocrypto'?'Abra o app pelo link https para criar a conta.':'Algo deu errado. Tente de novo.')}
-  finally{btn.disabled=false}
+  }catch(e){
+    signingUp=false;
+    if(cred){try{await cred.user.delete()}catch(_){}}
+    authMsg(fbErr(e));
+  }finally{btn.disabled=false}
 }
-function logout(){
-  if(!confirm('Sair da conta? Para voltar, será preciso digitar a senha.'))return;
-  lsSet('conecta.session',0);pendingAccount=null;showAuth('login');
+async function logout(){
+  if(!confirm('Sair da conta? Para voltar, entre de novo com e-mail e senha.'))return;
+  authMode='login';try{await fb.Au.signOut(fb.auth)}catch(e){toast(fbErr(e))}
 }
-function downloadBackup(){
-  if(!account)return;
-  const blob=new Blob([JSON.stringify({app:'conecta',v:1,account})],{type:'application/json'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='conecta-backup-'+account.username+'.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup salvo. Guarde esse arquivo!');
+/* perfil: foto e nome sincronizados com o servidor */
+function saveProf(){
+  const ok=lsSet('conecta.profile',profile);
+  if(account&&fb){account.photo=profile.photo||'';fb.F.updateDoc(fb.F.doc(fb.db,'users',account.uid),{photo:account.photo}).catch(()=>toast('Foto salva só neste aparelho (sem conexão).'))}
+  return ok;
 }
-$('restoreInput').addEventListener('change',async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
+async function saveProfile(){
+  const name=$('inName').value.trim(),user=$('inUser').value.trim().replace(/^@+/,'').toLowerCase(),msg=$('profileMsg');
+  if(!name){msg.textContent='Digite um nome de exibição.';return}
+  if(!/^[a-z0-9_.]{3,20}$/.test(user)){msg.textContent='Nome de usuário: de 3 a 20 caracteres, só letras, números, _ e .';return}
+  if(!account||!fb){msg.textContent='Entre na sua conta primeiro.';return}
+  const {F,db}=fb;msg.textContent='Salvando...';
   try{
-    const d=JSON.parse(await f.text()),a=d&&d.account;
-    if(!d||d.app!=='conecta'||!a||['id','email','username','name','salt','hash'].some(k=>typeof a[k]!=='string'))throw 0;
-    pendingAccount=a;showAuth('login');
-  }catch(err){authMsg('Esse arquivo não é um backup do Conecta.')}
+    if(user!==account.username){
+      const old=account.username;
+      await F.runTransaction(db,async tx=>{
+        const nR=F.doc(db,'usernames',user),oR=F.doc(db,'usernames',old),uR=F.doc(db,'users',account.uid);
+        const n=await tx.get(nR);if(n.exists())throw {code:'app/username-taken'};
+        tx.set(nR,{uid:account.uid});tx.delete(oR);tx.update(uR,{name,username:user});
+      });
+    }else await F.updateDoc(F.doc(db,'users',account.uid),{name});
+    profile.name=name;profile.username=user;account.name=name;account.username=user;lsSet('conecta.profile',profile);
+    applyProfile();fillProfileForm();msg.textContent='';toast('Perfil atualizado');
+  }catch(e){msg.textContent=fbErr(e)}
+}
+/* ===== conversas ===== */
+function chatOther(c){return c.members.find(m=>m!==account.uid)}
+function fmtTime(ts){if(!ts)return'';const d=new Date(ts),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}
+async function getPerson(uid){
+  if(people[uid])return people[uid];
+  try{const s=await fb.F.getDoc(fb.F.doc(fb.db,'users',uid));if(s.exists()){people[uid]=s.data();return people[uid]}}catch(e){}
+  return null;
+}
+function personOf(c){const o=chatOther(c);return people[o]||(c.info&&c.info[o])||{name:'Usuário',username:''}}
+function setAvatar(el,p){const ini=((p.name||'?').trim()[0]||'?').toUpperCase();if(p.photo){el.classList.add('photo');el.style.backgroundImage='url("'+p.photo+'")';el.textContent=''}else{el.classList.remove('photo');el.style.backgroundImage='';el.textContent=ini}}
+function chatItem(c){
+  const p=personOf(c),d=document.createElement('div');d.className='chat';d.dataset.name=p.name||'';
+  const av=document.createElement('div');av.className='avatar';setAvatar(av,p);
+  const dt=document.createElement('div');dt.className='details';const st=document.createElement('strong');st.textContent=p.name||'Usuário';const pp=document.createElement('p');pp.textContent=(c.lastFrom===account.uid?'Você: ':'')+(c.lastText||'');dt.append(st,pp);
+  const tm=document.createElement('span');tm.className='time';tm.textContent=fmtTime(c.lastAt);
+  d.append(av,dt,tm);d.onclick=()=>{showPage('conversas');openChatWith(chatOther(c))};return d;
+}
+function renderChats(){
+  const all=$('allChats'),home=$('homeChats');all.replaceChildren();home.replaceChildren();
+  if(!chats.length){for(const box of [all,home]){const n=document.createElement('div');n.className='notice';n.style.cssText='text-align:center;padding:22px';n.innerHTML='Nenhuma conversa ainda.<br><span class="muted">Encontre pessoas pelo ID em Explorar para começar.</span>';box.appendChild(n)}return}
+  chats.forEach((c,i)=>{all.appendChild(chatItem(c));if(i<3)home.appendChild(chatItem(c));const o=chatOther(c);if(!people[o])getPerson(o).then(x=>{if(x)renderChats()})});
+}
+function startChats(){
+  stopListeners();const {F,db}=fb;
+  unsubChats=F.onSnapshot(F.query(F.collection(db,'chats'),F.where('members','array-contains',account.uid)),snap=>{
+    chats=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.lastAt||0)-(a.lastAt||0));renderChats();
+    if(curChat&&!curChat.exists&&chats.some(c=>c.id===curChat.id)){curChat.exists=true;subscribeMsgs()}
+  },e=>toast(fbErr(e)));
+}
+function filterChats(q){document.querySelectorAll('#allChats .chat').forEach(c=>c.style.display=(c.dataset.name||'').toLowerCase().includes(q.toLowerCase())?'flex':'none')}
+async function openChatWith(other){
+  if(!account||!fb)return;
+  const id=[account.uid,other].sort().join('_');if(unsubMsgs){unsubMsgs();unsubMsgs=null}
+  curChat={id,other,exists:chats.some(c=>c.id===id)};
+  const c=chats.find(x=>x.id===id),p=people[other]||(c&&personOf(c))||{name:'Conversa'};
+  $('chatName').textContent=p.name||'Conversa';$('chatMessages').replaceChildren();$('sendState').textContent='';
+  $('chatPanel').classList.remove('hidden');$('messageInput').focus();
+  if(!people[other])getPerson(other).then(x=>{if(x&&curChat&&curChat.other===other)$('chatName').textContent=x.name});
+  if(curChat.exists)subscribeMsgs();
+}
+function subscribeMsgs(){
+  const {F,db}=fb;if(unsubMsgs)unsubMsgs();
+  unsubMsgs=F.onSnapshot(F.query(F.collection(db,'chats',curChat.id,'messages'),F.orderBy('at'),F.limitToLast(200)),snap=>{
+    const box=$('chatMessages');box.replaceChildren();
+    snap.docs.forEach(d=>{const m=d.data(),b=document.createElement('div');b.className='bubble'+(m.from===account.uid?' mine':'');b.textContent=m.text;box.appendChild(b)});
+    box.scrollTop=box.scrollHeight;
+  },e=>toast(fbErr(e)));
+}
+function closeChat(){if(unsubMsgs){unsubMsgs();unsubMsgs=null}curChat=null;$('chatPanel').classList.add('hidden')}
+async function sendMessage(){
+  const input=$('messageInput'),text=input.value.trim();if(!text||!curChat||!fb)return;
+  if(offline){toast('Modo offline ativado. Desative para enviar.');return}
+  input.value='';const {F,db}=fb,{id,other}=curChat,now=Date.now(),chatRef=F.doc(db,'chats',id);
+  try{
+    if(!curChat.exists){
+      const op=people[other]||{name:'Usuário',username:''};
+      await F.setDoc(chatRef,{members:[account.uid,other].sort(),info:{[account.uid]:{name:account.name,username:account.username},[other]:{name:op.name||'Usuário',username:op.username||''}},lastText:text,lastAt:now,lastFrom:account.uid});
+      curChat.exists=true;subscribeMsgs();
+    }
+    const b=F.writeBatch(db);b.set(F.doc(F.collection(chatRef,'messages')),{from:account.uid,text,at:now});b.update(chatRef,{lastText:text,lastAt:now,lastFrom:account.uid});await b.commit();
+  }catch(e){input.value=text;toast(fbErr(e))}
+}
+/* ===== buscar pessoa pelo ID ===== */
+async function findPerson(){
+  const raw=$('findId').value.replace(/\D/g,''),out=$('findResult');out.replaceChildren();
+  const say=t=>{out.textContent=t};
+  if(raw.length!==9)return say('Digite um ID com 9 números.');
+  if(!account||!fb)return say('Entre na sua conta primeiro.');
+  if(raw===account.numId)return say('Esse é o seu próprio ID.');
+  say('Buscando...');
+  try{
+    const i=await fb.F.getDoc(fb.F.doc(fb.db,'ids',raw));if(!i.exists())return say('Nenhuma pessoa encontrada com esse ID.');
+    const uid=i.data().uid,p=await getPerson(uid);if(!p)return say('Nenhuma pessoa encontrada com esse ID.');
+    out.replaceChildren();const f=document.createElement('div');f.className='found';
+    const av=document.createElement('div');av.className='avatar';setAvatar(av,p);
+    const d=document.createElement('div');d.className='d';const st=document.createElement('strong');st.textContent=p.name;const pp=document.createElement('p');pp.textContent='@'+p.username;d.append(st,pp);
+    const bt=document.createElement('button');bt.className='action';bt.textContent='Conversar';bt.onclick=()=>{showPage('conversas');openChatWith(uid)};
+    f.append(av,d,bt);out.appendChild(f);
+  }catch(e){say(fbErr(e))}
+}
+function copyId(){const t=account?fmtId(account.numId):'';if(!t)return;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('ID copiado!')).catch(()=>alert('Seu ID: '+t));else alert('Seu ID: '+t)}
+/* ===== início da conta ===== */
+fbReady.then(f=>{
+  if(!f){$('authLoading').textContent='Não consegui conectar ao servidor. Verifique a internet e abra o app de novo.';$('authSub').textContent='Sem conexão';return}
+  fb=f;fb.Au.onAuthStateChanged(fb.auth,onAuth);
 });
-if(account&&lsGet('conecta.session')===1){profile={name:account.name,username:account.username,photo:account.photo||''};applyProfile();fillProfileForm();applyAccount();$('auth').classList.add('hidden')}
-else showAuth(account?'login':'signup');
 
 /* ===== PWA: registra o service worker (offline) ===== */
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+<script type="module">
+try{
+  const B='https://www.gstatic.com/firebasejs/10.14.1/';
+  const [A,Au,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=A.initializeApp({
+    apiKey:"AIzaSyC6QZFBV3hvtFmbbyFXW3pcnBJD92YgtVo",
+    authDomain:"conecta-148b5.firebaseapp.com",
+    projectId:"conecta-148b5",
+    storageBucket:"conecta-148b5.firebasestorage.app",
+    messagingSenderId:"997875695734",
+    appId:"1:997875695734:web:ae5e42b47d6ec5424e9f57"
+  });
+  let db;
+  try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+  window.__fbResolve({A,Au,F,auth:Au.getAuth(app),db});
+}catch(e){console.error(e);window.__fbResolve(null)}
 </script>
 </body>
 </html>
