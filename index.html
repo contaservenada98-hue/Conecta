@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111019">
+<title>Conecta</title>
+<meta name="description" content="Conecta — suas conversas em um só lugar.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Conecta">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<style>
+:root{--bg:#0d0c12;--panel:#15131d;--panel2:#1d1a28;--line:#2b2638;--text:#f5f2fb;--muted:#aaa3b8;--purple:#9b6cff;--purple2:#7444d8;--green:#53d69a;--yellow:#f0c36a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}
+.app{max-width:1180px;margin:auto;min-height:100vh;display:grid;grid-template-columns:250px 1fr;background:var(--bg)}
+.sidebar{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px;background:#100f16}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:800;font-size:22px;letter-spacing:-.7px}.logo{width:34px;height:34px;border-radius:12px;background:linear-gradient(135deg,#b58cff,#7040d1);display:grid;place-items:center;font-weight:900}
+.user-mini{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:15px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7453b8,#33224f);font-weight:700;flex-shrink:0}.user-mini small,.muted{color:var(--muted)}.nav{display:grid;gap:7px}.nav button{background:transparent;text-align:left;padding:12px 13px;border-radius:12px;color:var(--muted);display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#29213a;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}.side-bottom{margin-top:auto;display:grid;gap:8px}.main{min-width:0;padding:28px 34px 90px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:15px}.top h1{font-size:27px;margin:0;letter-spacing:-.7px}.sub{color:var(--muted);margin-top:4px}.pill{font-size:12px;color:#cdb9ff;background:#2a2040;border:1px solid #49366d;padding:5px 9px;border-radius:30px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:15px}.card h3{margin:0 0 6px;font-size:16px}.card p{margin:4px 0;color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.section-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1.1px;margin:24px 0 10px}
+.action{background:var(--purple2);padding:10px 15px;border-radius:11px;font-weight:650}.action.secondary{background:#292438;border:1px solid #403650}.action.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}.action:active{transform:scale(.98)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px}.person{display:flex;align-items:center;gap:12px;min-width:0}.person strong{display:block}.person small{color:var(--muted)}
+.chat-list{display:grid;gap:8px}.chat{display:flex;align-items:center;gap:12px;padding:13px;border-radius:14px;background:var(--panel);border:1px solid var(--line);cursor:pointer}.chat:hover{border-color:#7050a8}.chat .details{flex:1;min-width:0}.chat .details p{margin:3px 0 0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.time{font-size:12px;color:var(--muted)}
+.search{width:100%;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:white;outline:none;margin-bottom:13px}.search:focus,input:focus{border-color:var(--purple)}
+.toggle{width:45px;height:26px;border-radius:30px;background:#393443;padding:3px;flex-shrink:0;transition:.2s}.toggle:after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:white;transition:.2s}.toggle.on{background:var(--purple2)}.toggle.on:after{transform:translateX(19px)}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}.setting:last-child{border:0}.setting p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.level{background:#201c2a;border:1px solid var(--line);border-radius:13px;padding:13px;text-align:left}.level.selected{border-color:var(--purple);background:#2a2040}.level b{display:block;margin-bottom:4px}.level small{color:var(--muted)}
+.statuses{display:flex;gap:14px;overflow:auto;padding:5px 0 15px}.story{min-width:76px;text-align:center;font-size:12px;color:var(--muted)}.story .avatar{width:60px;height:60px;margin:0 auto 7px;border:2px solid var(--purple);padding:3px;background-clip:content-box}
+.chat-window{display:flex;flex-direction:column;gap:12px;min-height:390px}.bubble{max-width:78%;padding:11px 14px;border-radius:16px;background:#252131;align-self:flex-start}.bubble.mine{background:#54349a;align-self:flex-end}.composer{display:flex;gap:8px;margin-top:15px}.composer input{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:white}
+.notice{padding:12px 14px;background:#211d2b;border:1px solid #403650;border-radius:12px;color:#d4cbe5;font-size:13px}
+.hidden{display:none!important}.mobile-nav{display:none}
+@media(max-width:760px){.app{display:block}.sidebar{display:none}.main{padding:22px 16px 100px}.top h1{font-size:23px}.grid2{grid-template-columns:1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#121019;border-top:1px solid var(--line);justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}.mobile-nav button{background:none;color:var(--muted);font-size:11px;display:grid;gap:3px;justify-items:center}.mobile-nav button.active{color:#c5a8ff}.mobile-nav span{font-size:18px}.levels{grid-template-columns:1fr}.top .pill{display:none}}
+
+.avatar.photo{background-size:cover;background-position:center;color:transparent}.story .avatar.photo{background-origin:content-box}
+.story{cursor:pointer}.story .av{position:relative;width:60px;margin:0 auto 7px}.story .av .avatar{margin:0}.story.none .avatar{border-color:#403650;border-style:dashed}.badge{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--purple2);border:2px solid var(--bg);display:grid;place-items:center;font-size:14px;font-weight:800;color:#fff;line-height:1}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px}.sheet h3{margin:0 0 4px}
+@media(min-width:761px){.overlay{align-items:center}.sheet{border-radius:22px}}
+.opt{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;width:100%}.opt>span{font-size:24px}.opt small{display:block;color:var(--muted)}
+.full{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column}.full .bar{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;gap:10px;color:#fff}.full .stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}.full .stage img,.full .stage video{max-width:100%;max-height:100%;object-fit:contain}
+.stage .big{width:100%;height:100%;display:grid;place-items:center;padding:28px;text-align:center;font-size:28px;font-weight:700;word-break:break-word}
+.circle{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px}.shutter{width:74px;height:74px;border-radius:50%;background:#fff;border:5px solid #bda4ff}
+.textstage{flex:1;display:grid;place-items:center;padding:24px}.textstage textarea{width:100%;max-width:520px;background:transparent;border:0;outline:0;color:#fff;font-size:28px;font-weight:700;text-align:center;resize:none;min-height:200px}
+.colors{display:flex;gap:10px;justify-content:center;padding:10px}.dot{width:32px;height:32px;border-radius:50%;border:2px solid transparent}.dot.sel{border-color:#fff}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2a2040;border:1px solid #54349a;padding:10px 16px;border-radius:12px;z-index:90;max-width:90%;text-align:center}
+.my-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}.thumb{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);cursor:pointer}.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}.thumb .t{position:absolute;inset:0;display:grid;place-items:center;padding:10px;text-align:center;font-weight:700;font-size:13px;overflow:hidden}.thumb small{position:absolute;left:8px;bottom:6px;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:8px;font-size:11px}
+.field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:#fff;margin:6px 0 14px;outline:none}label.l{font-size:13px;color:var(--muted)}.pedit{display:flex;align-items:center;gap:16px;margin:14px 0 18px}.pedit .avatar{width:78px;height:78px;font-size:26px;cursor:pointer}.pedit .btns{display:grid;gap:8px}
+.auth{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:24px}.auth .box{width:100%;max-width:400px;padding:8px 0 calc(24px + env(safe-area-inset-bottom))}.auth img{width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 12px}.auth h1{text-align:center;margin:0 0 4px;font-size:26px;letter-spacing:-.7px}.auth .asub{text-align:center;margin:0 0 22px;color:var(--muted)}.auth .link{background:none;color:#c5a8ff;padding:12px;width:100%;text-decoration:underline}.pw{position:relative}.pw .eye{position:absolute;right:6px;top:12px;background:none;font-size:18px;padding:4px 9px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">C</div> conecta</div>
+  <div class="user-mini"><div class="avatar js-avatar">P</div><div><strong class="js-name">Pyetro</strong><br><small>@<span class="js-user">pyetro</span> · ID <span class="js-id"></span></small></div></div>
+  <nav class="nav" id="sideNav">
+    <button class="active" data-page="inicio"><span class="ico">⌂</span> Início</button>
+    <button data-page="conversas"><span class="ico">▤</span> Conversas</button>
+    <button data-page="status"><span class="ico">◉</span> Status</button>
+    <button data-page="explorar"><span class="ico">⌕</span> Explorar</button>
+    <button data-page="perfil"><span class="ico">◎</span> Perfil</button>
+    <button data-page="config"><span class="ico">⚙</span> Configurações</button>
+  </nav>
+  <div class="side-bottom"><div class="notice">● Protótipo demonstrativo<br><span class="muted">As conversas não são enviadas pela internet.</span></div></div>
+</aside>
+<main class="main">
+  <header class="top"><div><h1 id="pageTitle">Início</h1><div class="sub" id="pageSub">Tudo conectado, do seu jeito.</div></div><span class="pill">● Protótipo 0.1</span></header>
+  <section id="page-inicio">
+    <div class="grid2">
+      <div class="card"><div class="row"><div><h3>Olá, <span class="js-name">Pyetro</span> 👋</h3><p>Seu espaço de conversas começa aqui.</p></div><div class="avatar js-avatar">P</div></div><div style="margin-top:18px"><button class="action" onclick="showPage('conversas')">Abrir conversas</button></div></div>
+      <div class="card"><div class="row"><div><h3>Modo offline</h3><p id="offlineText">Desativado · conecte-se quando quiser.</p></div><button class="toggle" id="offlineToggle" aria-label="Ativar modo offline" onclick="toggleOffline()"></button></div><div class="notice" style="margin-top:14px">Mensagens enviadas offline ficam pendentes até a conexão voltar.</div></div>
+    </div>
+    <div class="section-title">Status recentes</div>
+    <div class="statuses" id="homeStatuses"></div>
+    <div class="section-title">Conversas recentes</div>
+    <div class="chat-list"><div class="notice" style="text-align:center;padding:22px">Nenhuma conversa ainda.<br><span class="muted">Encontre pessoas pelo ID em Explorar para começar.</span></div>
+    </div>
+  </section>
+  <section id="page-conversas" class="hidden">
+    <input class="search" placeholder="Buscar conversas ou mensagens..." oninput="filterChats(this.value)">
+    <div class="chat-list" id="allChats"><div class="notice" style="text-align:center;padding:22px">Nenhuma conversa ainda.<br><span class="muted">Encontre pessoas pelo ID em Explorar para começar.</span></div>
+    </div>
+    <div id="chatPanel" class="card hidden" style="margin-top:16px"><div class="row"><h3 id="chatName">Conversa</h3><button class="action ghost" onclick="closeChat()">Voltar</button></div><div class="chat-window" id="chatMessages" style="margin-top:16px"></div><div class="composer"><input id="messageInput" placeholder="Digite uma mensagem..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="action" onclick="sendMessage()">Enviar</button></div><p class="muted" id="sendState" style="font-size:12px"></p></div>
+  </section>
+  <section id="page-status" class="hidden">
+    <div class="statuses" id="myStatusRow"></div>
+    <div class="section-title">Meus status · somem em 24 horas</div>
+    <div class="my-grid" id="myStatusGrid"></div>
+    <div class="section-title">Atualizações recentes</div>
+    <div class="notice">Quando seus contatos publicarem status, eles aparecem aqui.</div>
+  </section>
+  <section id="page-explorar" class="hidden">
+    <div class="card"><h3>Encontrar pessoas</h3><p>No Conecta, a busca de pessoas é feita pelo ID exclusivo.</p><div class="composer"><input id="findId" placeholder="Digite o ID da pessoa"><button class="action" onclick="findPerson()">Buscar</button></div><p id="findResult"></p></div>
+    <div class="card"><h3>Conecta por proximidade</h3><p>Troque mensagens com pessoas próximas sem dados móveis ou internet, usando uma conexão direta entre aparelhos compatíveis.</p><div class="row" style="margin-top:14px"><span class="muted">Descoberta por proximidade</span><button class="action secondary" onclick="proximity()">Procurar aparelhos</button></div><p id="nearbyResult"></p></div>
+  </section>
+  <section id="page-perfil" class="hidden">
+    <div class="card" style="text-align:center;padding:28px"><div class="avatar js-avatar" style="width:78px;height:78px;margin:auto;font-size:25px">P</div><h2 class="js-name" style="margin:12px 0 2px">Pyetro</h2><p>@<span class="js-user">pyetro</span></p><span class="pill">ID <span class="js-id"></span></span><p style="margin-top:16px">Construindo conexões, do meu jeito.</p><button class="action secondary" onclick="showPage('config')">Editar perfil</button></div>
+    <div class="card"><div class="setting"><div><strong>Nome de exibição</strong><p class="js-name">Pyetro</p></div><button class="action ghost" onclick="showPage('config')">✎</button></div><div class="setting"><div><strong>Nome de usuário</strong><p>@<span class="js-user">pyetro</span></p></div><button class="action ghost" onclick="showPage('config')">✎</button></div><div class="setting"><div><strong>Meu ID exclusivo</strong><p class="js-id"></p></div><button class="action ghost" onclick="copyId()">Copiar</button></div></div>
+  </section>
+  <section id="page-config" class="hidden">
+    <div class="card"><h3>Meu perfil</h3><p>Foto, nome e nome de usuário que aparecem para as outras pessoas.</p>
+      <div class="pedit"><div class="avatar js-avatar" onclick="document.getElementById('photoInput').click()">P</div><div class="btns"><button class="action secondary" onclick="document.getElementById('photoInput').click()">Alterar foto</button><button class="action ghost" onclick="removePhoto()">Remover foto</button></div></div>
+      <label class="l" for="inName">Nome de exibição</label><input class="field" id="inName" maxlength="40" autocomplete="off">
+      <label class="l" for="inUser">Nome de usuário</label><input class="field" id="inUser" maxlength="21" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button class="action" onclick="saveProfile()">Salvar alterações</button><p id="profileMsg" style="font-size:13px"></p>
+    </div>
+    <div class="card"><h3>Conta</h3>
+      <div class="setting"><div><strong>E-mail</strong><p id="accEmail"></p></div></div>
+      <div class="setting"><div><strong>Backup da conta</strong><p>Guarde o arquivo. Ele permite entrar de novo se você desinstalar o app.</p></div><button class="action secondary" onclick="downloadBackup()">Salvar</button></div>
+      <div class="setting"><div><strong>Sair da conta</strong><p>Para voltar, será preciso digitar a senha.</p></div><button class="action ghost" onclick="logout()">Sair</button></div>
+    </div>
+    <div class="card"><h3>Segurança e privacidade</h3><p>Escolha um perfil inicial ou ajuste cada proteção individualmente.</p>
+      <div class="levels">
+        <button class="level" data-level="basica" onclick="setLevel('basica')"><b>Básica</b><small>Mais aberto e acessível</small></button>
+        <button class="level selected" data-level="equilibrada" onclick="setLevel('equilibrada')"><b>Equilibrada</b><small>Equilíbrio recomendado</small></button>
+        <button class="level" data-level="maxima" onclick="setLevel('maxima')"><b>Máxima</b><small>Mais restritiva</small></button>
+      </div><p id="levelDescription" style="margin-top:12px">Equilíbrio entre privacidade e facilidade de uso.</p>
+    </div>
+    <div class="card"><h3>Controles individuais</h3>
+      <div class="setting"><div><strong>Verificação em duas etapas</strong><p>Uma proteção extra ao entrar na conta.</p></div><button class="toggle on" data-setting="2fa" onclick="toggleSetting(this)"></button></div>
+      <div class="setting"><div><strong>Mostrar quando estou online</strong><p>Permitir que outras pessoas vejam sua atividade.</p></div><button class="toggle on" data-setting="online" onclick="toggleSetting(this)"></button></div>
+      <div class="setting"><div><strong>Permitir mensagens de qualquer pessoa</strong><p>Controlar quem pode iniciar uma conversa.</p></div><button class="toggle" data-setting="messages" onclick="toggleSetting(this)"></button></div>
+      <div class="setting"><div><strong>Permitir solicitações de amizade</strong><p>Controlar quem pode enviar pedidos.</p></div><button class="toggle on" data-setting="friends" onclick="toggleSetting(this)"></button></div>
+      <div class="setting"><div><strong>Mostrar confirmação de leitura</strong><p>Outras pessoas veem quando você leu.</p></div><button class="toggle on" data-setting="read" onclick="toggleSetting(this)"></button></div>
+    </div>
+    <div class="card"><h3>Proteções essenciais</h3><p>Algumas medidas ficam sempre ativas para proteger a conta e os dados de todos.</p><div class="setting"><div><strong>Proteção de senha e dados</strong><p>Sempre ativa</p></div><span class="pill">Obrigatória</span></div><div class="setting"><div><strong>Criptografia das conversas</strong><p>Proteção das mensagens em trânsito e, quando implementada, de ponta a ponta.</p></div><span class="pill">Essencial</span></div></div>
+    <div class="card"><h3>Conta e dispositivos</h3><div class="setting"><div><strong>Dispositivos conectados</strong><p>Gerenciar aparelhos com acesso à conta.</p></div><button class="action secondary" onclick="alert('Nesta versão demonstrativa, a lista de dispositivos é ilustrativa.')">Gerenciar</button></div><div class="setting"><div><strong>Usuários bloqueados</strong><p>Gerenciar quem não pode entrar em contato.</p></div><button class="action secondary" onclick="alert('A lista de bloqueios será implementada em uma próxima versão.')">Abrir lista</button></div></div>
+  </section>
+</main>
+</div>
+<nav class="mobile-nav" id="mobileNav">
+  <button class="active" data-page="inicio"><span>⌂</span>Início</button><button data-page="conversas"><span>▤</span>Conversas</button><button data-page="status"><span>◉</span>Status</button><button data-page="explorar"><span>⌕</span>Explorar</button><button data-page="perfil"><span>◎</span>Perfil</button>
+</nav>
+<div class="auth" id="auth"><div class="box">
+  <img src="icon-192.png" alt="">
+  <h1>Conecta</h1><p class="asub" id="authSub"></p>
+  <div id="signupFields">
+    <label class="l" for="suName">Nome de exibição</label><input class="field" id="suName" maxlength="40" autocomplete="name">
+    <label class="l" for="suUser">Nome de usuário</label><input class="field" id="suUser" maxlength="21" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex.: pyetro_01">
+    <label class="l" for="suEmail">E-mail</label><input class="field" id="suEmail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false">
+    <label class="l" for="suPass">Senha (mínimo 6 caracteres)</label><div class="pw"><input class="field" id="suPass" type="password" autocomplete="new-password"><button class="eye" type="button" onclick="togglePw('suPass')" aria-label="Mostrar senha">👁</button></div>
+  </div>
+  <div id="loginFields" class="hidden">
+    <label class="l" for="lgId">E-mail ou nome de usuário</label><input class="field" id="lgId" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label class="l" for="lgPass">Senha</label><div class="pw"><input class="field" id="lgPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')authSubmit()"><button class="eye" type="button" onclick="togglePw('lgPass')" aria-label="Mostrar senha">👁</button></div>
+  </div>
+  <p id="authMsg" style="color:#ff9bb0;font-size:13px;min-height:20px;margin:0 0 8px"></p>
+  <button class="action" id="authBtn" style="width:100%;padding:13px" onclick="authSubmit()"></button>
+  <button class="link" onclick="document.getElementById('restoreInput').click()">Já tenho conta · restaurar backup</button>
+  <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+</div></div>
+<input type="file" id="photoInput" accept="image/*" hidden>
+<input type="file" id="mediaInput" accept="image/*,video/*" hidden>
+<input type="file" id="camFallback" accept="image/*" capture="environment" hidden>
+<div class="overlay hidden" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="sheet"><h3>Novo status</h3>
+  <button class="opt" onclick="pickMedia()"><span>🖼️</span><div><strong>Foto ou vídeo</strong><small>Escolher da galeria</small></div></button>
+  <button class="opt" onclick="openCamera()"><span>📷</span><div><strong>Câmera</strong><small>Tirar uma foto agora</small></div></button>
+  <button class="opt" onclick="openText()"><span>Aa</span><div><strong>Texto</strong><small>Escrever um status</small></div></button>
+  <button class="action ghost" onclick="closeSheet()">Cancelar</button></div></div>
+<div class="full hidden" id="camModal"><div class="bar"><button class="circle" onclick="closeCam()" aria-label="Fechar">✕</button><span>Câmera</span><button class="circle" onclick="flipCam()" aria-label="Virar câmera">⟲</button></div><div class="stage"><video id="camVideo" autoplay playsinline muted></video></div><div style="display:grid;place-items:center;padding:18px 0 calc(24px + env(safe-area-inset-bottom))"><button class="shutter" onclick="snap()" aria-label="Tirar foto"></button></div></div>
+<div class="full hidden" id="prevModal"><div class="bar"><button class="circle" onclick="closePreview()" aria-label="Cancelar">✕</button><span>Pré-visualização</span><span style="width:42px"></span></div><div class="stage" id="prevStage"></div><div style="padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:grid"><button class="action" onclick="publishPending()">Publicar status</button></div></div>
+<div class="full hidden" id="textModal"><div class="bar"><button class="circle" onclick="closeText()" aria-label="Cancelar">✕</button><span>Texto</span><button class="action" onclick="publishText()">Publicar</button></div><div class="textstage"><textarea id="textInput" maxlength="200" placeholder="Digite seu status..."></textarea></div><div class="colors" id="colors" style="padding-bottom:calc(16px + env(safe-area-inset-bottom))"></div></div>
+<div class="full hidden" id="viewer"><div class="bar"><button class="circle" onclick="closeViewer()" aria-label="Fechar">✕</button><span id="viewInfo"></span><button class="circle" onclick="deleteViewing()" aria-label="Apagar status">🗑</button></div><div class="stage" id="viewStage"></div><div class="bar" style="justify-content:center;gap:30px" id="viewNav"><button class="circle" onclick="stepView(-1)">‹</button><button class="circle" onclick="stepView(1)">›</button></div></div>
+<script>
+let currentChat='',offline=false;
+const titles={inicio:['Início','Tudo conectado, do seu jeito.'],conversas:['Conversas','Suas mensagens em um só lugar.'],status:['Status','Atualizações que desaparecem em 24 horas.'],explorar:['Explorar','Encontre pessoas pelo ID ou por proximidade.'],perfil:['Perfil','Sua identidade no Conecta.'],config:['Configurações','Você decide como usar o Conecta.']};
+function showPage(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById('page-'+page).classList.remove('hidden');document.getElementById('pageTitle').textContent=titles[page][0];document.getElementById('pageSub').textContent=titles[page][1];document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function toggleOffline(){offline=!offline;document.getElementById('offlineToggle').classList.toggle('on',offline);document.getElementById('offlineText').textContent=offline?'Ativado · mensagens novas ficarão pendentes.':'Desativado · conecte-se quando quiser.'}
+function openChat(name){currentChat=name;document.getElementById('chatName').textContent=name;document.getElementById('chatPanel').classList.remove('hidden');document.getElementById('sendState').textContent='';}
+function closeChat(){document.getElementById('chatPanel').classList.add('hidden')}
+function sendMessage(){let input=document.getElementById('messageInput'),v=input.value.trim();if(!v)return;let b=document.createElement('div');b.className='bubble mine';b.textContent=v;document.getElementById('chatMessages').appendChild(b);input.value='';document.getElementById('sendState').textContent=offline?'Mensagem salva no aparelho. Será enviada quando a conexão voltar.':'Mensagem adicionada apenas a esta demonstração.'}
+function filterChats(q){document.querySelectorAll('#allChats .chat').forEach(c=>c.style.display=c.dataset.name.toLowerCase().includes(q.toLowerCase())?'flex':'none')}
+function setLevel(level){document.querySelectorAll('.level').forEach(b=>b.classList.toggle('selected',b.dataset.level===level));const descriptions={basica:'Configurações mais abertas. Você ainda pode personalizar cada controle.',equilibrada:'Equilíbrio entre privacidade e facilidade de uso.',maxima:'Configurações mais restritivas para limitar quem encontra e contata você.'};document.getElementById('levelDescription').textContent=descriptions[level];const states={basica:{'2fa':false,online:true,messages:true,friends:true,read:true},equilibrada:{'2fa':true,online:true,messages:false,friends:true,read:true},maxima:{'2fa':true,online:false,messages:false,friends:false,read:false}};document.querySelectorAll('[data-setting]').forEach(b=>b.classList.toggle('on',states[level][b.dataset.setting]));}
+function toggleSetting(btn){btn.classList.toggle('on');document.querySelectorAll('.level').forEach(b=>b.classList.remove('selected'));document.getElementById('levelDescription').textContent='Configuração personalizada. Você ajustou pelo menos uma opção individualmente.'}
+function findPerson(){let id=document.getElementById('findId').value.trim();document.getElementById('findResult').textContent=id?'Demonstração: nenhum usuário real foi consultado. A busca real exigirá conexão com o servidor.':'Digite um ID para buscar.'}
+function proximity(){document.getElementById('nearbyResult').textContent='Busca demonstrativa. A conexão real por Bluetooth/Wi-Fi Direct ainda precisa ser desenvolvida e autorizada pelos usuários.'}
+function copyId(){const t=account?fmtId(account.id):'';if(!t)return;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('ID copiado!')).catch(()=>alert('Seu ID: '+t));else alert('Seu ID: '+t)}
+
+/* ===== util ===== */
+const $=id=>document.getElementById(id);
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+let toastT;function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),3200)}
+function show(id){$(id).classList.remove('hidden')}function hide(id){$(id).classList.add('hidden')}
+function ago(ts){const m=Math.floor((Date.now()-ts)/60000);return m<1?'agora':m<60?'há '+m+' min':'há '+Math.floor(m/60)+' h'}
+function loadImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
+async function downscale(blob,max){const i=await loadImg(blob),r=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*r);c.height=Math.round(i.height*r);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise(res=>c.toBlob(b=>res(b),'image/jpeg',.85))}
+
+/* ===== perfil ===== */
+let profile=Object.assign({name:'Pyetro',username:'pyetro',photo:''},lsGet('conecta.profile')||{});
+function applyProfile(){
+  document.querySelectorAll('.js-name').forEach(e=>e.textContent=profile.name);
+  document.querySelectorAll('.js-user').forEach(e=>e.textContent=profile.username);
+  const ini=(profile.name.trim()[0]||'?').toUpperCase();
+  document.querySelectorAll('.js-avatar').forEach(e=>{
+    if(profile.photo){e.classList.add('photo');e.style.backgroundImage='url("'+profile.photo+'")';e.textContent=''}
+    else{e.classList.remove('photo');e.style.backgroundImage='';e.textContent=ini}
+  });
+}
+function fillProfileForm(){$('inName').value=profile.name;$('inUser').value=profile.username}
+function saveProfile(){
+  const name=$('inName').value.trim(),user=$('inUser').value.trim().replace(/^@+/,'').toLowerCase(),msg=$('profileMsg');
+  if(!name){msg.textContent='Digite um nome de exibição.';return}
+  if(!/^[a-z0-9_.]{3,20}$/.test(user)){msg.textContent='Nome de usuário: de 3 a 20 caracteres, só letras, números, _ e .';return}
+  profile.name=name;profile.username=user;saveProf();applyProfile();fillProfileForm();
+  msg.textContent='';toast('Perfil atualizado');
+}
+$('photoInput').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const i=await loadImg(f),side=Math.min(i.width,i.height),c=document.createElement('canvas');c.width=c.height=320;
+    c.getContext('2d').drawImage(i,(i.width-side)/2,(i.height-side)/2,side,side,0,0,320,320);
+    profile.photo=c.toDataURL('image/jpeg',.85);
+    if(!saveProf())toast('Foto aplicada, mas não deu para salvar neste aparelho.');else toast('Foto atualizada');
+    applyProfile();
+  }catch(err){toast('Não consegui abrir essa imagem.')}
+});
+function removePhoto(){profile.photo='';saveProf();applyProfile();toast('Foto removida')}
+
+/* ===== status (guardados no aparelho) ===== */
+let statuses=[],urls={},pending=null,viewIdx=0,camStream=null,camFacing='environment',textBg=0;
+const BGS=['linear-gradient(135deg,#7444d8,#33224f)','linear-gradient(135deg,#d8449b,#5a2150)','linear-gradient(135deg,#2c7be5,#16335e)','linear-gradient(135deg,#1fa37a,#0f3d35)','linear-gradient(135deg,#e8903a,#5e2c12)'];
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('conecta',1);r.onupgradeneeded=()=>r.result.createObjectStore('status',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function dbAll(){try{const d=await idb();return await new Promise((res,rej)=>{const q=d.transaction('status').objectStore('status').getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return[]}}
+async function dbPut(r){try{const d=await idb();d.transaction('status','readwrite').objectStore('status').put(r)}catch(e){}}
+async function dbDel(id){try{const d=await idb();d.transaction('status','readwrite').objectStore('status').delete(id)}catch(e){}}
+function urlFor(r){if(!urls[r.id]&&r.blob)urls[r.id]=URL.createObjectURL(r.blob);return urls[r.id]}
+function prune(){const lim=Date.now()-864e5;statuses.filter(r=>r.ts<lim).forEach(r=>{dbDel(r.id);if(urls[r.id]){URL.revokeObjectURL(urls[r.id]);delete urls[r.id]}});statuses=statuses.filter(r=>r.ts>=lim).sort((a,b)=>b.ts-a.ts)}
+function storyEl(){
+  const d=document.createElement('div');d.className='story'+(statuses.length?'':' none');
+  d.innerHTML='<div class="av"><div class="avatar js-avatar"></div><span class="badge">+</span></div>Meu status';
+  d.onclick=()=>statuses.length?viewStatus(0):openSheet();
+  d.querySelector('.badge').onclick=e=>{e.stopPropagation();openSheet()};
+  return d;
+}
+function thumbEl(r,i){
+  const t=document.createElement('div');t.className='thumb';t.onclick=()=>viewStatus(i);
+  if(r.type==='image'){const m=document.createElement('img');m.src=urlFor(r);t.appendChild(m)}
+  else if(r.type==='video'){const v=document.createElement('video');v.src=urlFor(r)+'#t=0.1';v.muted=true;v.preload='metadata';v.playsInline=true;t.appendChild(v)}
+  else{const x=document.createElement('div');x.className='t';x.style.background=r.bg;x.textContent=r.text;t.appendChild(x)}
+  const sm=document.createElement('small');sm.textContent=ago(r.ts);t.appendChild(sm);return t;
+}
+function renderStatuses(){
+  prune();
+  $('homeStatuses').replaceChildren(storyEl());$('myStatusRow').replaceChildren(storyEl());
+  const g=$('myStatusGrid');g.replaceChildren();
+  if(!statuses.length){const n=document.createElement('div');n.className='notice';n.style.gridColumn='1/-1';n.textContent='Você ainda não publicou nenhum status. Toque em "Meu status" para criar.';g.appendChild(n)}
+  else statuses.forEach((r,i)=>g.appendChild(thumbEl(r,i)));
+  applyProfile();
+}
+/* menu */
+function openSheet(){show('sheet')}function closeSheet(){hide('sheet')}
+function pickMedia(){closeSheet();$('mediaInput').click()}
+$('mediaInput').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.type.startsWith('video/')){if(f.size>80*1024*1024){toast('Esse vídeo é muito grande (máx. 80 MB).');return}setPending('video',f)}
+  else{try{setPending('image',await downscale(f,1280))}catch(err){toast('Não consegui abrir esse arquivo.')}}
+});
+$('camFallback').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{setPending('image',await downscale(f,1280))}catch(err){toast('Não consegui abrir a foto.')}
+});
+/* câmera */
+async function startCam(){
+  stopCam();
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing}},audio:false});
+  $('camVideo').srcObject=camStream;
+}
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$('camVideo').srcObject=null}
+async function openCamera(){
+  closeSheet();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('camFallback').click();return}
+  try{await startCam();show('camModal')}
+  catch(e){toast('Não consegui abrir a câmera. Permita o acesso à câmera nas configurações do navegador.');openSheet()}
+}
+async function flipCam(){camFacing=camFacing==='environment'?'user':'environment';try{await startCam()}catch(e){toast('Não consegui trocar de câmera.')}}
+function closeCam(){stopCam();hide('camModal')}
+function snap(){
+  const v=$('camVideo');if(!v.videoWidth){toast('Aguarde a câmera abrir.');return}
+  const r=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+  c.width=Math.round(v.videoWidth*r);c.height=Math.round(v.videoHeight*r);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  c.toBlob(b=>{closeCam();setPending('image',b)},'image/jpeg',.88);
+}
+/* pré-visualização */
+function setPending(type,blob){
+  pending={type,blob,url:URL.createObjectURL(blob)};
+  const st=$('prevStage');st.replaceChildren();
+  let m;if(type==='image'){m=document.createElement('img')}else{m=document.createElement('video');m.controls=true;m.playsInline=true;m.muted=true}
+  m.src=pending.url;st.appendChild(m);show('prevModal');
+}
+function closePreview(){if(pending){URL.revokeObjectURL(pending.url);pending=null}$('prevStage').replaceChildren();hide('prevModal')}
+async function publishPending(){
+  if(!pending)return;const r={id:String(Date.now()),type:pending.type,blob:pending.blob,ts:Date.now()};
+  statuses.unshift(r);await dbPut(r);closePreview();renderStatuses();toast('Status publicado');
+}
+/* texto */
+function openText(){
+  closeSheet();$('textInput').value='';const c=$('colors');c.replaceChildren();
+  BGS.forEach((b,i)=>{const d=document.createElement('button');d.className='dot'+(i===textBg?' sel':'');d.style.background=b;d.setAttribute('aria-label','Cor '+(i+1));d.onclick=()=>{textBg=i;$('textModal').style.background=BGS[i];c.querySelectorAll('.dot').forEach((x,j)=>x.classList.toggle('sel',j===i))};c.appendChild(d)});
+  $('textModal').style.background=BGS[textBg];show('textModal');setTimeout(()=>$('textInput').focus(),50);
+}
+function closeText(){hide('textModal')}
+async function publishText(){
+  const t=$('textInput').value.trim();if(!t){toast('Escreva algo antes de publicar.');return}
+  const r={id:String(Date.now()),type:'text',text:t,bg:BGS[textBg],ts:Date.now()};
+  statuses.unshift(r);await dbPut(r);closeText();renderStatuses();toast('Status publicado');
+}
+/* visualizar / apagar */
+function viewStatus(i){viewIdx=i;drawView();show('viewer')}
+function drawView(){
+  const r=statuses[viewIdx];if(!r){closeViewer();return}
+  const st=$('viewStage');st.replaceChildren();
+  if(r.type==='image'){const m=document.createElement('img');m.src=urlFor(r);st.appendChild(m)}
+  else if(r.type==='video'){const v=document.createElement('video');v.src=urlFor(r);v.controls=true;v.autoplay=true;v.playsInline=true;st.appendChild(v)}
+  else{const x=document.createElement('div');x.className='big';x.style.background=r.bg;x.textContent=r.text;st.appendChild(x)}
+  $('viewInfo').textContent='Meu status · '+ago(r.ts)+' ('+(viewIdx+1)+'/'+statuses.length+')';
+  $('viewNav').style.display=statuses.length>1?'flex':'none';
+}
+function stepView(d){viewIdx=(viewIdx+d+statuses.length)%statuses.length;drawView()}
+function closeViewer(){$('viewStage').replaceChildren();hide('viewer')}
+async function deleteViewing(){
+  const r=statuses[viewIdx];if(!r||!confirm('Apagar este status?'))return;
+  statuses.splice(viewIdx,1);await dbDel(r.id);if(urls[r.id]){URL.revokeObjectURL(urls[r.id]);delete urls[r.id]}
+  if(!statuses.length)closeViewer();else{viewIdx=Math.min(viewIdx,statuses.length-1);drawView()}
+  renderStatuses();toast('Status apagado');
+}
+
+/* ===== configurações guardadas ===== */
+const __setLevel=setLevel,__toggle=toggleSetting;
+function saveSettings(level){const on={};document.querySelectorAll('[data-setting]').forEach(b=>on[b.dataset.setting]=b.classList.contains('on'));lsSet('conecta.settings',{level,on})}
+setLevel=function(l){__setLevel(l);saveSettings(l)};
+toggleSetting=function(b){__toggle(b);saveSettings(null)};
+(function(){const st=lsGet('conecta.settings');if(!st)return;
+  if(st.level)__setLevel(st.level);
+  else if(st.on){document.querySelectorAll('[data-setting]').forEach(b=>b.classList.toggle('on',!!st.on[b.dataset.setting]));document.querySelectorAll('.level').forEach(b=>b.classList.remove('selected'));$('levelDescription').textContent='Configuração personalizada. Você ajustou pelo menos uma opção individualmente.'}
+})();
+
+/* ===== início ===== */
+fillProfileForm();applyProfile();renderStatuses();
+dbAll().then(a=>{statuses=a;renderStatuses()});
+setInterval(renderStatuses,60000);
+
+
+/* ===== conta (cadastro/login guardados no aparelho) ===== */
+let account=lsGet('conecta.account'),pendingAccount=null,authMode='signup';
+function saveProf(){const ok=lsSet('conecta.profile',profile);if(account){account.name=profile.name;account.username=profile.username;account.photo=profile.photo||'';lsSet('conecta.account',account)}return ok}
+function fmtId(id){return String(id).replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}
+function newId(){const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000000+a[0]%900000000)}
+function b64(u8){let t='';u8.forEach(b=>t+=String.fromCharCode(b));return btoa(t)}
+function unb64(t){return Uint8Array.from(atob(t),c=>c.charCodeAt(0))}
+async function hashPw(pw,salt){
+  if(!(window.crypto&&crypto.subtle))throw new Error('nocrypto');
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:150000,hash:'SHA-256'},k,256);
+  return b64(new Uint8Array(bits));
+}
+function togglePw(id){const i=$(id);i.type=i.type==='password'?'text':'password'}
+function authMsg(t){$('authMsg').textContent=t||''}
+function showAuth(mode){
+  authMode=mode;authMsg('');
+  $('signupFields').classList.toggle('hidden',mode!=='signup');
+  $('loginFields').classList.toggle('hidden',mode!=='login');
+  const t=pendingAccount||account;
+  if(mode==='signup'){$('authSub').textContent='Crie sua conta. Ela fica salva só neste aparelho.';$('authBtn').textContent='Criar conta'}
+  else{
+    $('authSub').textContent=pendingAccount?'Backup de @'+pendingAccount.username+' carregado. Digite sua senha para entrar.':'Entre na sua conta.';
+    $('authBtn').textContent='Entrar';
+    $('lgId').value=t?t.username:'';$('lgPass').value='';
+  }
+  $('auth').classList.remove('hidden');
+}
+function applyAccount(){
+  document.querySelectorAll('.js-id').forEach(e=>e.textContent=account?fmtId(account.id):'');
+  $('accEmail').textContent=account?account.email:'';
+}
+function enterApp(){
+  profile={name:account.name,username:account.username,photo:account.photo||''};
+  lsSet('conecta.profile',profile);lsSet('conecta.session',1);
+  applyProfile();fillProfileForm();applyAccount();renderStatuses();
+  ['suName','suUser','suEmail','suPass','lgPass'].forEach(i=>$(i).value='');
+  $('auth').classList.add('hidden');showPage('inicio');
+}
+async function authSubmit(){
+  authMsg('');const btn=$('authBtn');btn.disabled=true;
+  try{
+    if(authMode==='signup'){
+      const name=$('suName').value.trim(),user=$('suUser').value.trim().replace(/^@+/,'').toLowerCase(),email=$('suEmail').value.trim().toLowerCase(),pass=$('suPass').value;
+      if(!name)return authMsg('Digite seu nome de exibição.');
+      if(!/^[a-z0-9_.]{3,20}$/.test(user))return authMsg('Nome de usuário: de 3 a 20 caracteres, só letras, números, _ e .');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return authMsg('Digite um e-mail válido.');
+      if(pass.length<6)return authMsg('A senha precisa ter pelo menos 6 caracteres.');
+      const salt=b64(crypto.getRandomValues(new Uint8Array(16))),hash=await hashPw(pass,salt);
+      const acc={v:1,id:newId(),email,username:user,name,photo:'',salt,hash,created:Date.now()};
+      if(!lsSet('conecta.account',acc))return authMsg('Não consegui salvar a conta neste aparelho.');
+      account=acc;enterApp();toast('Conta criada! Bem-vindo(a), '+name+'.');
+    }else{
+      const t=pendingAccount||account,idv=$('lgId').value.trim().replace(/^@+/,'').toLowerCase(),pass=$('lgPass').value;
+      if(!idv||!pass)return authMsg('Preencha o e-mail ou usuário e a senha.');
+      const ok=(idv===t.email||idv===t.username)&&(await hashPw(pass,t.salt))===t.hash;
+      if(!ok)return authMsg('E-mail/usuário ou senha incorretos.');
+      if(pendingAccount){account=pendingAccount;pendingAccount=null;lsSet('conecta.account',account)}
+      enterApp();toast('Bem-vindo(a) de volta!');
+    }
+  }catch(e){authMsg(e&&e.message==='nocrypto'?'Abra o app pelo link https para criar a conta.':'Algo deu errado. Tente de novo.')}
+  finally{btn.disabled=false}
+}
+function logout(){
+  if(!confirm('Sair da conta? Para voltar, será preciso digitar a senha.'))return;
+  lsSet('conecta.session',0);pendingAccount=null;showAuth('login');
+}
+function downloadBackup(){
+  if(!account)return;
+  const blob=new Blob([JSON.stringify({app:'conecta',v:1,account})],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='conecta-backup-'+account.username+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup salvo. Guarde esse arquivo!');
+}
+$('restoreInput').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text()),a=d&&d.account;
+    if(!d||d.app!=='conecta'||!a||['id','email','username','name','salt','hash'].some(k=>typeof a[k]!=='string'))throw 0;
+    pendingAccount=a;showAuth('login');
+  }catch(err){authMsg('Esse arquivo não é um backup do Conecta.')}
+});
+if(account&&lsGet('conecta.session')===1){profile={name:account.name,username:account.username,photo:account.photo||''};applyProfile();fillProfileForm();applyAccount();$('auth').classList.add('hidden')}
+else showAuth(account?'login':'signup');
+
+/* ===== PWA: registra o service worker (offline) ===== */
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
