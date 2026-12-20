@@ -1,6 +1,6 @@
 // Service worker do Conecta — deixa o app abrir offline.
 // Ao publicar uma versão nova do app, troque o número em CACHE (ex.: v2).
-const CACHE = 'conecta-v3';
+const CACHE = 'conecta-v4';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './maskable-512.png',
