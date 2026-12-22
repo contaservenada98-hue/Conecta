@@ -171,7 +171,7 @@ if(skip){rm();return}s.addEventListener('click',done);setTimeout(done,2700)})();
     <button class="link" id="authSwitch" onclick="authSwitch()"></button>
   </div>
 </div></div>
-<div class="full hidden" id="callUI" style="z-index:70"><div class="bar"><div><strong id="callWho"></strong><div class="muted" id="callState" style="font-size:13px"></div></div></div><div class="stage" style="position:relative"><video id="remoteVid" autoplay playsinline></video><video id="localVid" autoplay playsinline muted></video><div class="callav" id="callAv"><div class="avatar" id="callAvatar"></div></div></div><div class="bar" style="justify-content:center;gap:22px;padding-bottom:calc(26px + env(safe-area-inset-bottom))"><button class="circle" id="btnMute" onclick="toggleMute()" aria-label="Microfone">🎤</button><button class="circle" id="btnCam" onclick="toggleCam()" aria-label="Câmera">📷</button><button class="circle" style="background:#e5484d" onclick="hangup()" aria-label="Desligar">✆</button></div></div>
+<div class="full hidden" id="callUI" style="z-index:70"><div class="bar"><div><strong id="callWho"></strong><div class="muted" id="callState" style="font-size:13px"></div></div></div><div class="stage" style="position:relative"><audio id="remoteAudio" autoplay playsinline></audio><video id="remoteVid" autoplay playsinline></video><video id="localVid" autoplay playsinline muted></video><div class="callav" id="callAv"><div class="avatar" id="callAvatar"></div></div></div><div class="bar" style="justify-content:center;gap:22px;padding-bottom:calc(26px + env(safe-area-inset-bottom))"><button class="circle" id="btnMute" onclick="toggleMute()" aria-label="Microfone">🎤</button><button class="circle" id="btnCam" onclick="toggleCam()" aria-label="Câmera">📷</button><button class="circle" style="background:#e5484d" onclick="hangup()" aria-label="Desligar">✆</button></div></div>
 <div class="overlay hidden" id="incoming" style="z-index:80"><div class="sheet" style="text-align:center"><div class="avatar" id="incAvatar" style="width:84px;height:84px;font-size:30px;margin:0 auto"></div><h3 id="incName" style="margin:8px 0 0"></h3><p class="muted" id="incType"></p><button class="action" style="padding:13px;background:#1f9d62" onclick="answerCall()">Atender</button><button class="action" style="padding:13px;background:#e5484d" onclick="declineCall()">Recusar</button></div></div>
 <input type="file" id="photoInput" accept="image/*" hidden>
 <input type="file" id="mediaInput" accept="image/*,video/*" hidden>
@@ -668,13 +668,13 @@ function getMedia(type){return navigator.mediaDevices.getUserMedia({audio:true,v
 function openCallUI(name,type,state,person){
   $('callWho').textContent=name;setState(state);setAvatar($('callAvatar'),person||{name});
   $('callAv').style.display='grid';$('remoteVid').classList.toggle('hidv',type!=='video');$('localVid').classList.toggle('hidv',type!=='video');
-  $('btnCam').style.display=type==='video'?'':'none';$('btnMute').textContent='🎤';$('btnCam').textContent='📷';show('callUI');
+  $('btnCam').style.display=type==='video'?'':'none';$('btnMute').textContent='🎤';$('btnCam').textContent='📷';show('callUI');keepAwake();mediaSessionOn(name);
 }
 function setupPC(isCaller,ref,type,stream){
   const {F}=fb,pc=new RTCPeerConnection(ICE);call={id:ref.id,ref,pc,local:stream,isCaller,type,pend:[],unsubs:[],started:false};
   stream.getTracks().forEach(t=>pc.addTrack(t,stream));
   const remote=new MediaStream();
-  pc.ontrack=e=>{(e.streams&&e.streams[0]?e.streams[0].getTracks():[e.track]).forEach(t=>remote.addTrack(t));$('remoteVid').srcObject=remote};
+  pc.ontrack=e=>{(e.streams&&e.streams[0]?e.streams[0].getTracks():[e.track]).forEach(t=>remote.addTrack(t));if(type==='video')$('remoteVid').srcObject=remote;else{const au=$('remoteAudio');au.srcObject=remote;if(au.play)au.play().catch(()=>{})}};
   pc.onicecandidate=e=>{if(e.candidate)F.addDoc(F.collection(ref,isCaller?'callerCandidates':'calleeCandidates'),e.candidate.toJSON()).catch(()=>{})};
   pc.onconnectionstatechange=()=>{if(!call||call.pc!==pc)return;const st=pc.connectionState;if(st==='connected')callConnected();else if(st==='failed')endCall('A conexão falhou. Pode ser a rede.',true)};
   $('localVid').srcObject=stream;return pc;
@@ -689,6 +689,35 @@ function callConnected(){
   if(call.type==='video')$('callAv').style.display='none';
   call.timer=setInterval(()=>{sec++;setState(String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'))},1000);
 }
+/* ===== ligação em segundo plano: tenta manter o áudio e se recuperar ao voltar ===== */
+let wake=null;
+async function keepAwake(){try{if(call&&'wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch(e){}}
+function releaseAwake(){try{if(wake)wake.release()}catch(e){}wake=null}
+function mediaSessionOn(name){
+  try{if(!('mediaSession' in navigator))return;
+    navigator.mediaSession.metadata=new MediaMetadata({title:'Chamada com '+name,artist:'Conecta',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
+    navigator.mediaSession.playbackState='playing';
+    try{navigator.mediaSession.setActionHandler('hangup',()=>hangup())}catch(e){}
+  }catch(e){}
+}
+function mediaSessionOff(){
+  try{if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none';try{navigator.mediaSession.setActionHandler('hangup',null)}catch(e){}}catch(e){}
+}
+async function reviveTrack(kind){
+  const c=call;if(!c)return;const old=c.local.getTracks().find(t=>t.kind===kind);
+  if(old&&old.readyState!=='ended')return;
+  try{
+    const ns=await navigator.mediaDevices.getUserMedia(kind==='audio'?{audio:true}:{video:{facingMode:'user'}});const nt=ns.getTracks().find(t=>t.kind===kind);if(!nt||call!==c)return;
+    const sender=c.pc.getSenders().find(x=>x.track&&x.track.kind===kind);if(sender)await sender.replaceTrack(nt);
+    if(old)c.local.removeTrack(old);c.local.addTrack(nt);if(kind==='video')$('localVid').srcObject=c.local;
+  }catch(e){toast(kind==='audio'?'O celular pausou o microfone. Toque em 🎤 para tentar de novo.':'Não consegui reativar a câmera.')}
+}
+async function resumeMedia(){
+  if(!call)return;
+  const el=call.type==='video'?$('remoteVid'):$('remoteAudio');try{await el.play()}catch(e){}
+  await reviveTrack('audio');if(call&&call.type==='video')await reviveTrack('video');keepAwake();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&call)resumeMedia()});
 async function startCall(type){
   if(!fb||!account||!curChat)return toast('Abra uma conversa primeiro.');
   if(call||incomingDoc)return toast('Você já está em uma ligação.');
@@ -730,10 +759,10 @@ function endCall(msg,notify){
   c.unsubs.forEach(u=>{try{u()}catch(e){}});try{c.pc.close()}catch(e){}
   c.local.getTracks().forEach(t=>t.stop());
   if(notify&&fb)fb.F.updateDoc(c.ref,{status:'ended'}).catch(()=>{});
-  $('remoteVid').srcObject=null;$('localVid').srcObject=null;hide('callUI');if(msg)toast(msg);
+  $('remoteVid').srcObject=null;$('remoteAudio').srcObject=null;$('localVid').srcObject=null;hide('callUI');releaseAwake();mediaSessionOff();if(msg)toast(msg);
 }
 function hangup(){endCall('Chamada encerrada.',true)}
-function toggleMute(){if(!call)return;let on=false;call.local.getAudioTracks().forEach(t=>{t.enabled=!t.enabled;on=t.enabled});$('btnMute').textContent=on?'🎤':'🔇'}
+async function toggleMute(){if(!call)return;await reviveTrack('audio');if(!call)return;let on=false;call.local.getAudioTracks().forEach(t=>{t.enabled=!t.enabled;on=t.enabled});$('btnMute').textContent=on?'🎤':'🔇'}
 function toggleCam(){if(!call)return;let on=false;call.local.getVideoTracks().forEach(t=>{t.enabled=!t.enabled;on=t.enabled});$('btnCam').textContent=on?'📷':'🚫'}
 
 /* ===== início da conta ===== */
